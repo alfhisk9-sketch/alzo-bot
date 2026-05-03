@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Alzo Bot Terminal</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #0d1117; color: #c9d1d9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 2rem; width: 420px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        /* Search Bar Styling */
+        .search-container { margin-bottom: 20px; display: flex; gap: 10px; }
+        input { background: #0d1117; border: 1px solid #30363d; color: white; padding: 8px; border-radius: 6px; flex-grow: 1; outline: none; }
+        input:focus { border-color: #58a6ff; }
+        button { background: #238636; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2ea043; }
+
+        .price { font-size: 3rem; font-weight: bold; color: #58a6ff; margin: 0.5rem 0; }
+        .ai-box { background: #23863622; border-left: 4px solid #238636; padding: 15px; text-align: left; border-radius: 4px; min-height: 80px; }
+        .status-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem; background: #30363d; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="search-container">
+            <input type="text" id="stockInput" placeholder="Enter Symbol (e.g. RELIANCE.NS)" value="TCS.NS">
+            <button onclick="updateDashboard()">Analyze</button>
+        </div>
+
+        <div id="sym" style="color: #8b949e; font-weight: bold;">TCS.NS</div>
+        <div class="price" id="price">₹0.00</div>
+        
+        <div style="margin-bottom: 20px;">
+            RSI: <span id="rsi" style="color: #58a6ff;">--</span> | 
+            Trend: <span id="trend">--</span>
+        </div>
+
+        <div class="ai-box">
+            <strong style="color: #3fb950;">🤖 Alzo AI Signal:</strong>
+            <p id="ai-text" style="font-size: 0.95rem; line-height: 1.5;">Waiting for input...</p>
+        </div>
+        
+        <div class="status-pill" id="last-updated">Last update: --</div>
+    </div>
+
+    <script>
+        async function updateDashboard() {
+            const symbol = document.getElementById('stockInput').value.toUpperCase();
+            const aiDisplay = document.getElementById('ai-text');
+            
+            aiDisplay.innerText = "Analyzing " + symbol + "...";
+            
+            try {
+                const response = await fetch(`/analyze/${symbol}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    aiDisplay.innerText = "Error: " + data.error;
+                    return;
+                }
+
+                document.getElementById('sym').innerText = data.symbol;
+                document.getElementById('price').innerText = "₹" + data.price;
+                document.getElementById('rsi').innerText = data.rsi;
+                
+                const trendEl = document.getElementById('trend');
+                trendEl.innerText = data.trend;
+                trendEl.style.color = data.trend === "Bullish" ? "#3fb950" : "#f85149";
+                
+                aiDisplay.innerText = data.ai_recommendation;
+                document.getElementById('last-updated').innerText = "Last update: " + new Date().toLocaleTimeString();
+
+            } catch (e) {
+                aiDisplay.innerText = "Connection lost. Ensure main.py is running.";
+            }
+        }
+
+        // Initial load
+        updateDashboard();
+    </script>
+</body>
+</html>
